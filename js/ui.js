@@ -23,22 +23,60 @@ const PATHS = {
   journal: 'M6 3.5h8.5L19 8v12.5H6ZM14.5 3.5V8H19M9 12h7M9 16h7',
   star: 'M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8Z',
   down: 'M6 9l6 6 6-6',
+  // Beside a word. A full arrow moves something, a chevron goes back or on, a plus always adds.
+  moveUp: 'M12 19.5V5M6 11l6-6 6 6',
+  moveDown: 'M12 4.5V19M6 13l6 6 6-6',
+  back: 'M14.5 5.5 8 12l6.5 6.5',
+  forward: 'M9.5 5.5 16 12l-6.5 6.5',
+  more: 'M5 12h.01M12 12h.01M19 12h.01',
+  add: 'M12 5v14M5 12h14',
+  search: 'M10.5 4.5a6 6 0 1 1 0 12 6 6 0 0 1 0-12M15 15l5 5',
+  settings: 'M4 8h8M17 8h3M4 16h3M12 16h8M14.5 5.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5M9.5 13.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5',
+  edit: 'M4.5 19.5l1-4L16 5a2.1 2.1 0 0 1 3 3L8.5 18.5zM14 7l3 3',
+  answered: 'M5 12.5l4.5 4.5L19 7.5',
+  dropped: 'M12 4a8 8 0 1 1 0 16 8 8 0 0 1 0-16M8.5 12h7',
+  unstar: 'M8.7 9.3l-4.5.6 3.9 3.8-.9 5.4 4.8-2.6 4.8 2.6-.4-2.5M11 6.2l1-2 2.4 4.9 5.4.8-3.3 3.2M4 4l16 16',
+  pin: 'M9 4.5h6M10 4.5v5.5L7 13.5v1h10v-1L14 10V4.5M12 14.5v5',
+  unpin: 'M9 4.5h6M10 6v4L7 13.5v1h7.5M14 4.5V10l2 2.3M12 14.5v5M4 4l16 16',
+  undo: 'M8.5 5 4.5 9l4 4M5 9h9a5 5 0 0 1 0 10H9.5',
+  delete: 'M5 7h14M9.5 7V4.5h5V7M7 7l.8 12.5h8.4L17 7M10.5 11v5M13.5 11v5',
+  archive: 'M4 5h16v4H4zM5.5 9v10.5h13V9M10 13h4',
+  person: 'M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8M4.5 20c.6-3.4 3.5-5 7.5-5s6.9 1.6 7.5 5',
+  enough: 'M19.5 14A8 8 0 1 1 10 4.5 6.5 6.5 0 0 0 19.5 14Z',
+  leave: 'M10 4.5H5v15h5M10 12h10M16 8l4 4-4 4',
+  switchOn: 'M8 7h8a5 5 0 0 1 0 10H8A5 5 0 0 1 8 7M16 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4',
+  switchOff: 'M8 7h8a5 5 0 0 1 0 10H8A5 5 0 0 1 8 7M8 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4',
 };
 export function icon(name, filled = false) {
   const NS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');
   svg.setAttribute('aria-hidden', 'true');
-  svg.setAttribute('class', filled ? 'icon filled' : 'icon');
+  svg.setAttribute('class', filled ? `icon ${name} filled` : `icon ${name}`);
   const p = document.createElementNS(NS, 'path');
   p.setAttribute('d', PATHS[name]);
   svg.append(p);
   return svg;
 }
 
-/** kind: primary (one per screen), quiet (outlined), link, danger */
-export const button = (label, onclick, kind = 'link', props = {}) =>
-  h('button', { type: 'button', class: `btn ${kind}`, onclick, ...props }, label);
+/** kind: primary (one per screen), quiet (outlined), link, danger. `icon` puts one before the word, `iconAfter` after it. */
+export const button = (label, onclick, kind = 'link', { icon: before, iconAfter: after, ...props } = {}) =>
+  h('button', { type: 'button', class: `btn ${kind}${before || after ? ' with-icon' : ''}`, onclick, ...props },
+    before && icon(before), before || after ? h('span', {}, label) : label, after && icon(after));
+
+/** Move up and down: the only buttons without a visible word. `move` gets -1 or 1 and redraws. */
+export function arrows(name, k, at, count, move) {
+  const arrow = (kind, by, disabled) => h('button', {
+    type: 'button', class: 'btn arrow', disabled, 'aria-label': `${t(kind)}: ${name}`, 'data-k': `${kind}-${k}`,
+    onclick: () => {
+      move(by);
+      // The row was drawn again; stay on the same arrow, or on the other one at the end of the list.
+      const [same, other] = [kind, kind === 'moveUp' ? 'moveDown' : 'moveUp'].map((x) => document.querySelector(`[data-k="${CSS.escape(`${x}-${k}`)}"]`));
+      (same?.disabled ? other : same)?.focus();
+    },
+  }, icon(kind));
+  return h('div', { class: 'arrows' }, arrow('moveUp', -1, at === 0), arrow('moveDown', 1, at === count - 1));
+}
 
 let ids = 0;
 /** Label + control, optionally with help text. */
@@ -71,7 +109,7 @@ export function autosize(textarea) {
  * draft; leaving the field commits it. The rest of the page is not redrawn, so
  * the tap that left the field still lands on its button.
  */
-export function inlineField({ key, link, label, value = '', lines = 1, commit, render }) {
+export function inlineField({ key, link, icon: linkIcon = 'add', label, value = '', lines = 1, commit, render }) {
   const box = h('div', { class: 'inline-field' });
   const open = (text, focus) => {
     const input = lines > 1
@@ -106,7 +144,7 @@ export function inlineField({ key, link, label, value = '', lines = 1, commit, r
   };
   const shut = (saved) => box.replaceChildren(...[
     saved && h('span', { class: 'saved', role: 'status' }, t('saved')),
-    button(link, () => open(value, true), 'link', { 'data-open': key }),
+    button(link, () => open(value, true), 'link', { icon: linkIcon, 'data-open': key }),
   ].filter(Boolean));
   const draft = drafts.get(key);
   if (draft?.text) open(draft.text, false);
@@ -144,13 +182,13 @@ export function sheet(title, { mayClose = () => true, small = false } = {}) {
   return { el, body, foot, close, tryClose };
 }
 
-/** A sheet with nothing but worded actions: [label, run, kind?]. */
+/** A sheet with nothing but actions: [label, run, icon?, kind?]. Give every row an icon, or none. */
 export function menu(title, actions) {
   const d = sheet(title, { small: true });
-  d.body.append(h('div', { class: 'menu' }, actions.filter(Boolean).map(([label, run, kind = 'link']) => button(label, () => {
+  d.body.append(h('div', { class: 'menu' }, actions.filter(Boolean).map(([label, run, rowIcon, kind = 'link']) => button(label, () => {
     d.close();
     run();
-  }, kind))));
+  }, kind, { icon: rowIcon }))));
   d.foot.append(button(t('close'), d.close, 'quiet'));
 }
 

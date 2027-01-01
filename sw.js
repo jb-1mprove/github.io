@@ -1,7 +1,7 @@
 // Offline shell. The cache is served first, so the app opens instantly and every
 // file comes from the same release. A changed VERSION is what makes phones fetch
 // a new release: run `node tests/version.mjs --write` after changing any file.
-const VERSION = 'c6256f1ec7';
+const VERSION = '3e99f34a30';
 const PREFIX = 'prayer-shell-';
 const CACHE = PREFIX + VERSION;
 const SHELL = [

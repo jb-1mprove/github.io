@@ -72,6 +72,19 @@ h3 { font-size: 1.125rem; font-weight: 600; }
 .btn:active { opacity: .7; }
 .btn:disabled { opacity: .4; cursor: default; }
 .has-dot::after { content: ""; display: inline-block; width: .5rem; height: .5rem; margin-left: .375rem; border-radius: 50%; background: var(--plum); vertical-align: .35em; }
+.with-icon { display: inline-flex; align-items: baseline; justify-content: center; gap: .35em; }
+.with-icon.link { justify-content: flex-start; }
+.btn > .icon, .search-box .icon { align-self: center; width: 1.125em; height: 1.125em; stroke-width: 1.75; }
+.btn > .icon.more { stroke-width: 2.75; }
+/* Line the drawing up with the text edge, not the box around it. */
+.btn.link > .icon:first-child { margin-left: -.15em; }
+.btn.link > .icon.back { margin-left: -.35em; margin-right: -.15em; }
+.btn.link > .icon.forward { margin-right: -.35em; margin-left: -.15em; }
+.with-icon.has-dot::after { align-self: flex-start; margin-left: 0; }
+.with-arrows { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .25rem 1rem; }
+.with-arrows > :first-child { flex: 1 1 9rem; min-width: 0; align-self: center; }
+.arrows { display: flex; gap: .5rem; }
+.btn.arrow { display: grid; place-items: center; width: 2.75rem; padding: 0; border-color: var(--line); color: var(--plum); }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.25rem; }
 .stack { display: grid; gap: .75rem; }
 
@@ -148,6 +161,9 @@ main > section.notice { gap: .5rem; }
 input[type="text"], input[type="search"], input[type="number"], textarea, select { display: block; width: 100%; min-height: 2.75rem; padding: .5rem .75rem; border: 1px solid var(--muted); border-radius: .375rem; background: var(--raised); appearance: none; }
 textarea { resize: none; line-height: 1.45; }
 select { padding-right: 2rem; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(-45deg, transparent 50%, var(--muted) 50%); background-position: right 1.1rem center, right .75rem center; background-size: .36rem .36rem; background-repeat: no-repeat; }
+.search-box { position: relative; }
+.search-box .icon { position: absolute; left: .75rem; top: calc(50% - .5625em); color: var(--muted); }
+.search-box input[type="search"] { padding-left: 2.6rem; }
 ::placeholder { color: var(--muted); opacity: 1; }
 .field > label, legend { display: block; margin-bottom: .375rem; font-weight: 600; }
 .help { margin-top: .375rem; }
@@ -209,6 +225,8 @@ dialog::backdrop { background: #1a1714a6; }
 .menu { display: grid; }
 .menu .btn { max-width: 100%; min-height: 3rem; color: var(--ink); text-decoration: none; border-radius: 0; border-top: 1px solid var(--line); }
 .menu .btn:first-child { border-top: 0; }
+.menu .with-icon { align-items: center; gap: .75em; }
+.menu .with-icon > .icon:first-child { margin: 0; }
 .menu .btn.danger-text { color: var(--danger); }
 .matches { display: grid; gap: .5rem; justify-items: start; }
 .matches:empty { display: none; }

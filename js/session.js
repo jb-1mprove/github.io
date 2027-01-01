@@ -89,10 +89,10 @@ function cardView(s, day, here, arrived) {
       t('moreBelow'), icon('down')),
     h('footer', { class: 'session-foot' },
       h('div', { class: 'aside' },
-        button(t('back'), backward, 'link', { disabled: at === 0, 'data-k': 'back' }),
-        button(t('more'), () => moreMenu(s, day, here), 'link', { 'data-k': 'more' }),
+        button(t('back'), backward, 'link', { icon: 'back', disabled: at === 0, 'data-k': 'back' }),
+        button(t('more'), () => moreMenu(s, day, here), 'link', { icon: 'more', 'data-k': 'more' }),
         undoable
-          ? button(t('undo'), leaving((state, d, x, when) => undo(state, d, x.entry, when)), 'link', { 'data-k': 'aside' })
+          ? button(t('undo'), leaving((state, d, x, when) => undo(state, d, x.entry, when)), 'link', { icon: 'undo', 'data-k': 'aside' })
           : button(t('notToday'), leaving(done ? goOn : notToday), 'link', { 'data-k': 'aside' })),
       first && button(t(day.short ? 'usual' : 'shorter'), () => update(() => setShort(s, day, !day.short, now())), 'quiet', { 'data-k': 'shorter' }),
       button(mainLabel, onward, 'primary', { 'data-k': 'main', 'aria-label': marks ? t('marksAndMoves', { label: mainLabel }) : null })));
@@ -156,7 +156,7 @@ export const noteField = (item, render) => inlineField({
   },
 });
 export const answerField = (item, r) => inlineField({
-  key: `answer.${r.id}`, link: t(r.answerNote ? 'editHow' : 'addHow'), label: t('how'), lines: 2, value: r.answerNote,
+  key: `answer.${r.id}`, link: t(r.answerNote ? 'editHow' : 'addHow'), icon: r.answerNote ? 'edit' : 'add', label: t('how'), lines: 2, value: r.answerNote,
   commit: (text) => {
     Object.assign(r, { answerNote: text, updatedAt: now().toISOString() });
     item.updatedAt = r.updatedAt;
@@ -181,14 +181,14 @@ function moreMenu(s, day, { item, entry }) {
   const person = entry && item.type === 'person';
   const open = openRequests(item).length > 0;
   menu(t('more'), [
-    person && [t('addNote'), () => document.querySelector('[data-open^="note."]')?.click()],
-    person && open && [t('markAnswered'), () => pickAndClose(item, 'answered')],
-    person && open && [t('markDropped'), () => pickAndClose(item, 'dropped')],
-    person && !item.daily && [t(item.focus ? 'unstar' : 'star'), () => toggleStar(item)],
-    entry && [t('edit'), () => editItem(item)],
-    entry && [t(person ? 'openPerson' : 'openText'), () => go('person', item.id)],
-    [t('enough'), () => update(() => enoughForToday(day, now()))],
-    [t('toPlaces'), () => go('people')],
+    person && [t('addNote'), () => document.querySelector('[data-open^="note."]')?.click(), 'add'],
+    person && open && [t('markAnswered'), () => pickAndClose(item, 'answered'), 'answered'],
+    person && open && [t('markDropped'), () => pickAndClose(item, 'dropped'), 'dropped'],
+    person && !item.daily && [t(item.focus ? 'unstar' : 'star'), () => toggleStar(item), item.focus ? 'unstar' : 'star'],
+    entry && [t('edit'), () => editItem(item), 'edit'],
+    entry && [t(person ? 'openPerson' : 'openText'), () => go('person', item.id), person ? 'person' : 'journal'],
+    [t('enough'), () => update(() => enoughForToday(day, now())), 'enough'],
+    [t('toPlaces'), () => go('people'), 'leave'],
   ]);
 }
 
@@ -206,7 +206,7 @@ function endingView(s, day) {
     h('div', { class: 'stack' },
       left && button(t('continueAfterAll'), () => update(() => continueAfterAll(day, now())), 'quiet', { 'data-k': 'continue' }),
       !left && moreAvailable(s, day, now()) && button(t('fewMore'), () => update(() => addMore(s, day, now())), 'quiet', { 'data-k': 'few' }),
-      empty && button(t('firstPerson'), quickAdd, 'quiet', { 'data-k': 'first' }),
+      empty && button(t('firstPerson'), quickAdd, 'quiet', { icon: 'add', 'data-k': 'first' }),
       reached.length > 0 && button(t('lookBack'), () => update(() => { day.cursor = reached.at(-1).item.id; }), 'quiet', { 'data-k': 'look' })));
 }
 

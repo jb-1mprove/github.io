@@ -13,7 +13,7 @@ function answeredEntry(item, r) {
   return h('li', {}, dated(new Date(r.closedAt)),
     own('p', t('answeredPrayer', { name: item.name, text: r.text }), { class: 'request' }),
     r.answerNote && own('p', r.answerNote, { class: 'remark' }),
-    answeredChange(item, r, [t('openPerson'), () => go('person', item.id)]));
+    answeredChange(item, r, [t('openPerson'), () => go('person', item.id), 'person']));
 }
 function blessingEntry(b) {
   const s = store.state;
@@ -22,10 +22,10 @@ function blessingEntry(b) {
       [t('edit'), async () => {
         const text = await askText(t('editBlessing'), t('blessing'), b.text, 2);
         if (text) update(() => Object.assign(b, { text, updatedAt: now().toISOString() }));
-      }],
+      }, 'edit'],
       [t('delete'), async () => {
         if (await confirmDelete(t('deleteBlessing'), b.text)) update(() => { s.blessings = s.blessings.filter((x) => x !== b); });
-      }, 'link danger-text'],
+      }, 'delete', 'link danger-text'],
     ]), 'link', { 'aria-label': t('changeWhat', { text: b.text }), 'data-k': `change-${b.id}` }));
 }
 
@@ -60,9 +60,9 @@ function calendar(s) {
   const gone = day && day.entries.some((e) => e.prayedAt && !s.items.some((i) => i.id === e.itemId));
   const names = day ? [...prayedFor(s, day).map((i) => i.name), ...(gone ? [t('noLongerListed')] : [])] : [];
   return [
-    h('header', { class: 'month' }, button(t('earlier'), shift(-1), 'link', { 'data-k': 'earlier' }),
+    h('header', { class: 'month' }, button(t('earlier'), shift(-1), 'link', { icon: 'back', 'data-k': 'earlier' }),
       h('h3', {}, formatDate(first, { month: 'long', year: 'numeric' })),
-      button(t('later'), shift(1), 'link', { disabled: month >= thisMonth, 'data-k': 'later' })),
+      button(t('later'), shift(1), 'link', { iconAfter: 'forward', disabled: month >= thisMonth, 'data-k': 'later' })),
     h('div', { class: 'grid' },
       Array.from({ length: 7 }, (_, n) => h('span', { class: 'weekday' }, formatDate(new Date(2024, 0, n + 1), { weekday: 'short' }))), cells),
     prayed.size > 0 && h('p', {}, month === thisMonth ? t('prayedThisMonth', { n: prayed.size }) : t('prayedInMonth', { n: prayed.size, month: monthName })),

@@ -2,7 +2,7 @@ import {
   sortedCategories, itemsIn, activeItems, openRequests, newCategory, nextOrder, sameName, daysToComeRound, daysSince, sortedItems,
 } from './logic.js';
 import { store, save } from './store.js';
-import { h, own, button, icon, field, choice, sheet, askText, confirmDelete } from './ui.js';
+import { h, own, button, arrows, icon, field, choice, sheet, askText, confirmDelete } from './ui.js';
 import { t, formatDate } from './i18n.js';
 import { update, now, go, releaseNotice } from './app.js';
 import { quickAdd } from './person.js';
@@ -67,6 +67,15 @@ function results() {
   return [...parts, archived.length > 0 && section('archived', t('archived'), archived, isOpen('archived', false))].filter(Boolean);
 }
 
+/** The search icon sits inside the field, next to its visible label. */
+function searchField(input) {
+  const el = field(t('search'), input);
+  const box = h('div', { class: 'search-box' }, icon('search'));
+  input.replaceWith(box);
+  box.append(input);
+  return el;
+}
+
 export function peopleView() {
   const s = store.state;
   const box = h('div', {}, results());
@@ -75,7 +84,7 @@ export function peopleView() {
     h('header', { class: 'page-head' }, h('h1', { tabindex: '-1' }, t('people')), settingsLink()),
     releaseNotice(), backupPrompt(),
     round > 0 && h('p', {}, t('roundSentence', { n: round })),
-    field(t('search'), h('input', {
+    searchField(h('input', {
       type: 'search', value: query, placeholder: t('searchPlaceholder'), 'data-k': 'search',
       oninput: (e) => {
         query = e.target.value;
@@ -85,7 +94,7 @@ export function peopleView() {
     choice('sort', t('order'), [['mine', t('myOrder')], ['longest', t('longestAgo')]], s.settings.sort, (v) => update(() => { s.settings.sort = v; })),
     box,
     button(t('categories'), manageCategories, 'link', { 'data-k': 'categories' }),
-    h('div', { class: 'add-bar' }, button(t('add'), quickAdd, 'primary', { 'data-k': 'add' })),
+    h('div', { class: 'add-bar' }, button(t('add'), quickAdd, 'primary', { icon: 'add', 'data-k': 'add' })),
   ];
 }
 
@@ -97,25 +106,25 @@ function manageCategories() {
     draw();
   };
   const draw = () => d.body.replaceChildren(
-    ...sortedCategories(s).map((c) => h('div', { class: 'managed' }, own('h3', c.name),
+    ...sortedCategories(s).map((c, n, all) => h('div', { class: 'managed' },
+      h('div', { class: 'with-arrows' }, own('h3', c.name),
+        arrows(c.name, c.id, n, all.length, (by) => change(() => swapOrder(sortedCategories(s), c, by)))),
       h('div', { class: 'actions' },
         button(t('rename'), async () => {
           const name = await askText(t('rename'), t('categoryName'), c.name, 1);
           if (name) change(() => Object.assign(c, { name, updatedAt: now().toISOString() }));
-        }),
-        button(t('moveUp'), () => change(() => swapOrder(sortedCategories(s), c, -1)), 'link', { disabled: c === sortedCategories(s)[0] }),
-        button(t('moveDown'), () => change(() => swapOrder(sortedCategories(s), c, 1)), 'link', { disabled: c === sortedCategories(s).at(-1) }),
+        }, 'link', { icon: 'edit' }),
         button(t('delete'), async () => {
           if (!await confirmDelete(t('deleteCategory', c), t('deleteCategoryBody', { n: itemsIn(s, c.id).length }))) return;
           change(() => {
             s.items = s.items.filter((i) => i.categoryId !== c.id);
             s.categories = s.categories.filter((x) => x !== c);
           });
-        }, 'link danger-text')))),
+        }, 'link danger-text', { icon: 'delete' })))),
     button(t('addCategory'), async () => {
       const name = await askText(t('addCategory'), t('categoryName'), '', 1);
       if (name && !s.categories.some((c) => sameName(c.name, name))) change(() => s.categories.push(newCategory(name, nextOrder(s.categories), now())));
-    }, 'quiet'));
+    }, 'quiet', { icon: 'add' }));
   draw();
   d.foot.append(button(t('done'), d.close, 'primary'));
 }

@@ -245,7 +245,13 @@ async function open(browser, options = {}) {
   await a.shot('people-longest');
   await page.getByLabel('My order').check();
   await a.key('categories').click();
-  await a.btn('Move up').nth(3).click();
+  const order = () => page.locator('.managed h3').allTextContents();
+  assert.deepEqual((await order()).slice(0, 2), ['My days', 'Family']);
+  await a.btn('Move up: Family').click();
+  assert.deepEqual((await order()).slice(0, 2), ['Family', 'My days']);
+  assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Move down: Family', 'focus stays with the row');
+  await a.btn('Move down: Family').click();
+  assert.deepEqual((await order()).slice(0, 2), ['My days', 'Family']);
   await a.shot('categories');
   await a.btn('Done').click();
   ok('search, sort, categories');
@@ -326,6 +332,10 @@ async function open(browser, options = {}) {
   await a.key('add-step').click();
   await page.getByLabel('Title').fill('A step of my own');
   await a.btn('Save').click();
+  await a.btn('Move up: Forgiveness').click();
+  assert.match(await page.locator('#opening li').first().textContent(), /Forgiveness/);
+  await a.btn('Move down: Forgiveness').click();
+  assert.match(await page.locator('#opening li').first().textContent(), /Praise/);
   await a.key('step-opening-forgiveness').click();
   await a.btn('Switch off').click();
   await page.getByText('Switched off').waitFor();
@@ -462,24 +472,39 @@ async function open(browser, options = {}) {
       const r = await c.page.evaluate((screen) => {
         const shown = (el) => el.checkVisibility() && !el.closest('.sr');
         const all = [...document.querySelectorAll('button, #tabs a, summary, a.person-row, .options label, .toggle')].filter(shown);
-        const texts = [...document.querySelectorAll('#view *, #tabs *')].filter((el) => shown(el) && [...el.childNodes].some((n) => n.nodeType === 3 && n.data.trim()));
+        const texts = [...document.querySelectorAll('#view *, #tabs *, dialog *')].filter((el) => shown(el) && [...el.childNodes].some((n) => n.nodeType === 3 && n.data.trim()));
         const main = document.querySelector('.session .primary')?.getBoundingClientRect();
         return {
           wide: Math.max(innerWidth, document.documentElement.scrollWidth,
             ...[...all, ...texts, ...document.querySelectorAll('input, select, textarea')].filter(shown).map((el) => el.getBoundingClientRect().right)) - screen,
           small: all.filter((el) => el.getBoundingClientRect().height < 43.9).map((el) => el.textContent),
           tiny: texts.filter((el) => parseFloat(getComputedStyle(el).fontSize) < 16).map((el) => el.textContent),
+          // Within one menu every row has an icon or none has; only the arrows go without a word.
+          mixed: [...document.querySelectorAll('.menu')].some((m) => new Set([...m.children].map((b) => !!b.querySelector('.icon'))).size > 1),
+          wordless: all.filter((el) => !el.textContent.trim() && !(el.matches('.arrow') && el.getAttribute('aria-label') && el.offsetWidth >= 44)).length,
+          icons: all.flatMap((el) => [...el.querySelectorAll(':scope > .icon')]).every((i) => i.closest('#tabs, .more-below') || i.getBoundingClientRect().width >= 1.1 * parseFloat(getComputedStyle(i.parentNode).fontSize)),
           reach: !main || (main.top >= 0 && main.bottom <= innerHeight + 1),
         };
       }, width);
       assert.ok(r.wide <= 0.5, `${tag} ${where}: ${r.wide}px too wide`);
-      assert.deepEqual([r.small, r.tiny, r.reach], [[], [], true], `${tag} ${where}`);
+      assert.deepEqual([r.small, r.tiny, r.reach, r.mixed, r.wordless, r.icons], [[], [], true, false, 0, true], `${tag} ${where}`);
     };
     await c.shot(`${tag}-praise`);
+    const sheet = async (where) => {
+      await c.page.locator('dialog').waitFor();
+      await check(where);
+      await c.shot(`${tag}-${where}`);
+      await c.page.keyboard.press('Escape');
+      await c.page.locator('dialog').waitFor({ state: 'detached' });
+    };
     while (await c.page.locator('.session').count()) {
       const name = await c.title();
       await check(name);
       if (name === 'Sample person A' || name === 'Sample closing prayer') await c.shot(`${tag}-${name.split(' ')[1]}`);
+      if (name.startsWith('Sample friend')) {
+        await c.key('more').click();
+        await sheet('more');
+      }
       await c.press('main');
     }
     await check('ending');
@@ -489,8 +514,16 @@ async function open(browser, options = {}) {
       await check(r);
       await c.shot(`${tag}-${r}`);
     }
+    await c.page.locator('#opening').evaluate((el) => el.scrollIntoView());
+    await c.shot(`${tag}-opening`);
+    await c.key('step-opening-praise').click();
+    await sheet('step-menu');
     await c.page.goto(`${URL}#people`);
+    await c.key('categories').click();
+    await sheet('categories');
     await c.page.locator('.person-row').nth(1).click();
+    await c.page.locator('.kept .btn').first().click();
+    await sheet('request');
     await check('person');
     await c.shot(`${tag}-person`);
     await c.key('page-edit').click();

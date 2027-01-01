@@ -31,11 +31,14 @@ const IMPORT = /^import\s+\{[^}]*\}\s+from\s+'\.\/([\w-]+\.js)';\n?/gm;
   order.push(body.replace(/^export /gm, ''));
 })('app.js');
 
+// Describes the preview page where previews are listed and searched.
+const ABOUT = '<meta name="claude:search" content="A daily prayer app preview. Each session opens with praise, forgiveness and thanksgiving, then shows a small rotating set of people from your own prayer list one card at a time. You can import a list as text, add people, keep notes and mark answered prayers. Calm prayer-book look in light and dark, English and Dutch.">';
 const inline = (code) => code.replace(/<\/script/gi, '<\\/script');
 const css = read('styles.css').replace(/url\((fonts\/[^)]+)\)/g, (_, f) => `url(data:font/woff2;base64,${readFileSync(root + f).toString('base64')})`);
 const html = read('index.html')
   .replace(/<meta http-equiv="Content-Security-Policy"[^>]*>\n/, '')
   .replace(/<link rel="(?:manifest|icon|apple-touch-icon|preload)"[^>]*>\n/g, '')
+  .replace(/<title>.*<\/title>\n/, (title) => `${title}${ABOUT}\n`)
   .replace('<link rel="stylesheet" href="styles.css">', () => `<style>\n${css}</style>`)
   .replace('<script src="js/theme.js"></script>', () => `<script>\n${inline(read('js/theme.js'))}</script>`)
   .replace('<script type="module" src="js/app.js"></script>', () => `<script type="module">\n${inline(order.join('\n'))}</script>`)

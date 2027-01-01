@@ -4,7 +4,7 @@ import {
 } from './logic.js';
 import { parseList, countParsed, addParsed, toText } from './text.js';
 import { store, erase, keepData } from './store.js';
-import { h, own, button, field, toggle, choice, autosize, sheet, menu, ask, confirmDelete, say, pickFile, saveFile } from './ui.js';
+import { h, own, button, arrows, field, toggle, choice, autosize, sheet, menu, ask, confirmDelete, say, pickFile, saveFile } from './ui.js';
 import { t, language, formatDate, browserLanguage } from './i18n.js';
 import { update, now, go, goBack, releaseNotice } from './app.js';
 import { swapOrder } from './people.js';
@@ -23,7 +23,7 @@ const setLanguageTo = (lang) => {
 
 export function settingsLink() {
   const old = backupIsOld(store.state, now());
-  return button(t('settings'), () => go('settings'), old ? 'link has-dot' : 'link', { 'data-k': 'settings', 'aria-label': old ? t('settingsOld') : null });
+  return button(t('settings'), () => go('settings'), old ? 'link has-dot' : 'link', { icon: 'settings', 'data-k': 'settings', 'aria-label': old ? t('settingsOld') : null });
 }
 /** Shown once, after the first import, until he saves a backup or says not now. */
 export const backupPrompt = () => store.state.settings.askBackup && h('section', { class: 'notice' },
@@ -188,19 +188,18 @@ function openingSection(s) {
   const steps = allSteps(s);
   const shift = (step, by) => update(() => swapOrder(allSteps(s), step, by));
   return h('section', { id: 'opening' }, h('h2', {}, t('openingLabel')), h('p', { class: 'small' }, t('openingHelp')),
-    h('ul', { class: 'kept' }, steps.map((step, n) => h('li', {}, own('p', step.name, { class: 'request' }),
+    h('ul', { class: 'kept' }, steps.map((step, n) => h('li', { class: 'with-arrows' }, h('div', {}, own('p', step.name, { class: 'request' }),
       step.archived ? h('p', { class: 'small' }, t('isOff')) : own('p', step.line, { class: 'small' }),
       button(t('change'), () => menu(step.name, [
-        [t('editStep'), () => editStep(step)],
-        n > 0 && [t('moveUp'), () => shift(step, -1)],
-        n < steps.length - 1 && [t('moveDown'), () => shift(step, 1)],
-        [t(step.archived ? 'switchOn' : 'switchOff'), () => update(() => Object.assign(step, { archived: !step.archived, updatedAt: now().toISOString() }))],
+        [t('editStep'), () => editStep(step), 'edit'],
+        [t(step.archived ? 'switchOn' : 'switchOff'), () => update(() => Object.assign(step, { archived: !step.archived, updatedAt: now().toISOString() })), step.archived ? 'switchOn' : 'switchOff'],
         !BUILT_IN.en.steps[step.id] && [t('delete'), async () => {
           if (await confirmDelete(t('deleteStep', step))) update(() => { s.items = s.items.filter((i) => i !== step); });
-        }, 'link danger-text'],
-      ]), 'link', { 'aria-label': t('changeWhat', { text: step.name }), 'data-k': `step-${step.id}` })))),
+        }, 'delete', 'link danger-text'],
+      ]), 'link', { 'aria-label': t('changeWhat', { text: step.name }), 'data-k': `step-${step.id}` })),
+      arrows(step.name, step.id, n, steps.length, (by) => shift(step, by))))),
     h('div', { class: 'actions' },
-      button(t('addStep'), () => editStep(null), 'quiet', { 'data-k': 'add-step' }),
+      button(t('addStep'), () => editStep(null), 'quiet', { icon: 'add', 'data-k': 'add-step' }),
       button(t('restoreDefaults'), async () => {
         if (await ask(t('restoreDefaults'), t('restoreDefaultsBody'), [[t('restore'), true]])) update(() => restoreDefaultSteps(s, now(), language()));
       }, 'link', { 'data-k': 'restore-steps' })));
@@ -214,7 +213,7 @@ export function settingsView() {
   const day = s.days[localDate(now())];
   const count = (by, label, k) => button(t(label), () => set('perDay', perDay + by), 'quiet', { disabled: perDay + by < 3 || perDay + by > 15, 'data-k': k });
   return [
-    h('header', { class: 'page-head' }, button(t('back'), goBack, 'link', { 'data-k': 'page-back' })),
+    h('header', { class: 'page-head' }, button(t('back'), goBack, 'link', { icon: 'back', 'data-k': 'page-back' })),
     h('h1', { tabindex: '-1' }, t('settings')),
     releaseNotice(),
     h('section', {},

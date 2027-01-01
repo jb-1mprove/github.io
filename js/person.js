@@ -4,7 +4,7 @@ import {
   toDate, localDate, unsortedCategory, UNSORTED,
 } from './logic.js';
 import { store } from './store.js';
-import { h, own, button, field, toggle, choice, autosize, sheet, menu, ask, askText, confirmDelete } from './ui.js';
+import { h, own, button, arrows, field, toggle, choice, autosize, sheet, menu, ask, askText, confirmDelete } from './ui.js';
 import { t, formatDate, language } from './i18n.js';
 import { update, now, go, goBack } from './app.js';
 import { closeRequest, noteField } from './session.js';
@@ -30,27 +30,27 @@ export function personView(id) {
   }
   const text = item.type === 'text';
   return [
-    h('header', { class: 'page-head' }, button(t('back'), goBack, 'link', { 'data-k': 'page-back' }),
-      button(t('edit'), () => editItem(item), 'link', { 'data-k': 'page-edit' })),
+    h('header', { class: 'page-head' }, button(t('back'), goBack, 'link', { icon: 'back', 'data-k': 'page-back' }),
+      button(t('edit'), () => editItem(item), 'link', { icon: 'edit', 'data-k': 'page-edit' })),
     own('p', s.categories.find((c) => c.id === item.categoryId)?.name ?? '', { class: 'category' }),
     own('h1', item.name, { tabindex: '-1' }),
     !text && h('p', { class: 'small' }, t('lastPrayed', { when: whenPrayed(item) })),
     item.archived && h('p', {}, t('isArchived')),
     !item.archived && h('div', { class: 'actions' },
       button(t('prayNow'), () => pray(item), 'quiet', { 'data-k': 'pray-now' }),
-      !text && !item.daily && button(t(item.focus ? 'unstar' : 'star'), () => toggleStar(item), 'link', { 'data-k': 'star' })),
+      !text && !item.daily && button(t(item.focus ? 'unstar' : 'star'), () => toggleStar(item), 'link', { icon: item.focus ? 'unstar' : 'star', 'data-k': 'star' })),
     h('section', {}, h('h2', {}, t(text ? 'text' : 'requests')), requestList(item, text)),
     !text && h('section', {}, h('h2', {}, t('notesAndAnswers')), timeline(item)),
     h('section', { class: 'page-end' },
       button(t(item.archived ? 'unarchive' : 'archive'), () => update(() => {
         item.archived = !item.archived;
         stamp(item);
-      }, { list: true }), 'link', { 'data-k': 'archive' }),
+      }, { list: true }), 'link', { icon: 'archive', 'data-k': 'archive' }),
       button(t('delete'), async () => {
         if (!await confirmDelete(t('deleteItem', item), t('deleteItemBody'))) return;
         update(() => { s.items = s.items.filter((i) => i !== item); }, { list: true });
         go('people');
-      }, 'link danger-text')),
+      }, 'link danger-text', { icon: 'delete' })),
   ];
 }
 
@@ -68,20 +68,20 @@ function requestList(item, isText) {
     open.length ? h('ul', { class: isText ? 'kept paragraphs' : 'kept' }, open.map((r) => h('li', {},
       own('p', r.text, { class: 'request' }), r.pinned && item.pick && h('p', { class: 'small' }, t('pinned')),
       changeButton(r.text, `change-${r.id}`, [
-        [t('edit'), edit(r)],
-        !isText && [t('answered'), close(r, 'answered')],
-        !isText && [t('dropped'), close(r, 'dropped')],
-        !isText && [t(r.pinned ? 'unpin' : 'pin'), () => update(() => { r.pinned = !r.pinned; stamp(r, item); })],
+        [t('edit'), edit(r), 'edit'],
+        !isText && [t('answered'), close(r, 'answered'), 'answered'],
+        !isText && [t('dropped'), close(r, 'dropped'), 'dropped'],
+        !isText && [t(r.pinned ? 'unpin' : 'pin'), () => update(() => { r.pinned = !r.pinned; stamp(r, item); }), r.pinned ? 'unpin' : 'pin'],
         [t('delete'), async () => {
           if (await confirmDelete(t('deleteRequest'), r.text)) update(() => { item.requests = item.requests.filter((x) => x !== r); stamp(item); }, { list: true });
-        }, 'link danger-text'],
+        }, 'delete', 'link danger-text'],
       ]))))
       : !isText && h('p', { class: 'small' }, t('noRequests')),
     button(t(isText ? 'editText' : 'addRequest'), async () => {
       if (isText) return editItem(item);
       const text = await askText(t('addRequest'), t('request'), '', 2);
       if (text) update(() => { item.requests.push(newRequest(text, now())); stamp(item); }, { list: true });
-    }, 'link', { 'data-k': 'add-request' }),
+    }, 'link', { icon: isText ? 'edit' : 'add', 'data-k': 'add-request' }),
   ];
 }
 
@@ -102,10 +102,10 @@ function timeline(item) {
           [t('edit'), async () => {
             const text = await askText(t('editNote'), t('note'), n.text, 3);
             if (text) update(() => { n.text = text; stamp(n, item); });
-          }],
+          }, 'edit'],
           [t('delete'), async () => {
             if (await confirmDelete(t('deleteNote'), n.text)) update(() => { item.notes = item.notes.filter((x) => x !== n); stamp(item); });
-          }, 'link danger-text'],
+          }, 'delete', 'link danger-text'],
         ]))))
       : h('p', { class: 'small' }, t('nothingYet')),
   ];
@@ -115,12 +115,12 @@ export const answeredChange = (item, r, ...others) => changeButton(r.text, `chan
   r.closed === 'answered' && [t(r.answerNote ? 'editHow' : 'addHow'), async () => {
     const text = await askText(t('how'), r.text, r.answerNote, 3);
     if (text) update(() => { r.answerNote = text; stamp(r, item); });
-  }],
+  }, r.answerNote ? 'edit' : 'add'],
   // The note on how it was answered is kept, in case it is closed again.
   [t('prayAgain'), () => update(() => {
     Object.assign(r, { closed: null, closedAt: null });
     stamp(r, item);
-  }, { list: true })],
+  }, { list: true }), 'undo'],
   ...others,
 ]);
 
@@ -132,6 +132,7 @@ export function editItem(original, start = {}, requestLines = '') {
   const categories = sortedCategories(s);
   const draft = original ? structuredClone(original) : newItem({ categoryId: categories.find((c) => c.id === UNSORTED)?.id ?? null, ...start }, now());
   const extra = { category: '', lines: original ? openRequests(original).map((r) => r.text).join('\n') : requestLines };
+  const siblings = () => itemsIn(s, original.categoryId).filter((i) => !i.archived);
   const snapshot = () => JSON.stringify([draft, extra]);
   const before = snapshot();
   const d = sheet(t(original ? 'edit' : 'addTitle'), {
@@ -171,9 +172,10 @@ export function editItem(original, start = {}, requestLines = '') {
         type: 'number', min: 1, max: 99, inputmode: 'numeric', class: 'narrow', value: draft.pick ?? '', placeholder: t('all'),
         oninput: (e) => { draft.pick = cleanPick(e.target.value); },
       }), t('perTimeHelp')),
-      original && h('fieldset', {}, h('legend', {}, t('place')), h('div', { class: 'actions' },
-        [['moveUp', -1], ['moveDown', 1]].map(([label, by]) => button(t(label), () =>
-          update(() => swapOrder(itemsIn(s, original.categoryId).filter((i) => !i.archived), original, by), { list: true }), 'quiet')))),
+      original && h('fieldset', {}, h('legend', {}, t('place')), arrows(original.name, 'form', siblings().indexOf(original), siblings().length, (by) => {
+        update(() => swapOrder(siblings(), original, by), { list: true });
+        draw();
+      })),
     ].filter(Boolean));
   };
   draw();
