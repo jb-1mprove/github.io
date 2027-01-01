@@ -1,17 +1,19 @@
 // The plain-text list format:
-//   # Category / ## Item {daily, pick=3, focus} / - request
-import { newCategory, newItem, newRequest, openRequests, sortedCategories, itemsIn, sameName } from './logic.js';
-
-const DEFAULT_CATEGORY = 'General';
+//   # Category / ## Item {daily, pick=3, focus, last, text} / - request
+import { newCategory, newItem, newRequest, openRequests, sortedCategories, itemsIn, sameName, nextOrder } from './logic.js';
 
 function splitFlags(line) {
   const m = line.match(/^(.*?)\s*\{([^{}]*)\}\s*$/);
-  const flags = { daily: false, pick: null, focus: false };
+  const flags = { type: 'person', daily: false, pick: null, focus: false, last: false };
   if (!m) return { name: line.trim(), flags };
   let known = false;
   for (const part of m[2].split(',').map((p) => p.trim().toLowerCase())) {
     const pick = part.match(/^pick\s*=\s*([1-9]\d*)$/);
-    if (part === 'daily' || part === 'focus') flags[part] = known = true;
+    if (['daily', 'focus', 'last'].includes(part)) flags[part] = known = true;
+    else if (part === 'text') {
+      flags.type = 'text';
+      known = true;
+    }
     else if (pick) {
       flags.pick = Number(pick[1]);
       known = true;
@@ -21,8 +23,8 @@ function splitFlags(line) {
   return known ? { name: m[1].trim(), flags } : { name: line.trim(), flags };
 }
 
-/** → { categories: [{name, items: [{name, daily, pick, focus, requests: [text]}]}], ignored: [line] } */
-export function parseList(text) {
+/** → { categories: [{name, items: [{name, type, daily, pick, focus, last, requests: [text]}]}], ignored: [line] } */
+export function parseList(text, defaultCategory = 'General') {
   const categories = [];
   const ignored = [];
   let category = null;
@@ -41,7 +43,7 @@ export function parseList(text) {
         ignored.push(line);
         continue;
       }
-      if (!category) openCategory(DEFAULT_CATEGORY);
+      if (!category) openCategory(defaultCategory);
       category.items.push((item = { name, ...flags, requests: [] }));
     } else if ((m = line.match(/^#(?!#)\s*(.*)$/))) {
       if (!m[1]) {
@@ -69,8 +71,8 @@ export const countParsed = ({ categories }) => {
 export function addParsed(s, parsed, now) {
   for (const p of parsed.categories) {
     let cat = s.categories.find((c) => sameName(c.name, p.name));
-    if (!cat) s.categories.push((cat = newCategory(p.name, Math.max(-1, ...s.categories.map((c) => c.order)) + 1, now)));
-    let order = Math.max(-1, ...itemsIn(s, cat.id).map((i) => i.order)) + 1;
+    if (!cat) s.categories.push((cat = newCategory(p.name, nextOrder(s.categories), now)));
+    let order = nextOrder(itemsIn(s, cat.id));
     for (const { requests, ...rest } of p.items) {
       s.items.push(newItem({ ...rest, categoryId: cat.id, order: order++, requests: requests.map((r) => newRequest(r, now)) }, now));
     }
@@ -79,13 +81,13 @@ export function addParsed(s, parsed, now) {
 
 const oneLine = (t) => t.replace(/\s+/g, ' ').trim();
 
-/** Active items with their open requests. Notes, history and answers only go in the JSON backup. */
+/** Active items with their open requests. Everything else (notes, answers, blessings, opening) is in the JSON backup. */
 export function toText(s) {
   const out = [];
   for (const c of sortedCategories(s)) {
     out.push(`# ${oneLine(c.name)}`);
     for (const i of itemsIn(s, c.id).filter((x) => !x.archived)) {
-      const flags = [i.daily && 'daily', i.pick && `pick=${i.pick}`, i.focus && 'focus'].filter(Boolean);
+      const flags = [i.daily && 'daily', i.pick && `pick=${i.pick}`, i.focus && 'focus', i.last && 'last', i.type === 'text' && 'text'].filter(Boolean);
       out.push(`## ${oneLine(i.name)}${flags.length ? ` {${flags.join(', ')}}` : ''}`);
       for (const r of openRequests(i)) out.push(`- ${oneLine(r.text)}`);
     }

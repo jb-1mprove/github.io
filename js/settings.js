@@ -1,175 +1,240 @@
 import {
-  normalise, merge, daysSinceBackup, localDate, findItem, isResolved, SCHEMA,
+  normalise, merge, backupIsOld, localDate, isUntouched, SCHEMA, allSteps, newItem, nextOrder, openRequests, translateBuiltIns,
+  restoreDefaultSteps, BUILT_IN, FORGIVENESS,
 } from './logic.js';
 import { parseList, countParsed, addParsed, toText } from './text.js';
-import { store, erase } from './store.js';
-import { h, button, iconButton, field, sheet, ask, toast, pickFile, saveFile } from './ui.js';
-import { t, language, formatDate } from './i18n.js';
-import { update, now, go } from './app.js';
+import { store, erase, keepData } from './store.js';
+import { h, own, button, field, toggle, choice, autosize, sheet, menu, ask, confirmDelete, say, pickFile, saveFile } from './ui.js';
+import { t, language, formatDate, browserLanguage } from './i18n.js';
+import { update, now, go, goBack, releaseNotice } from './app.js';
+import { swapOrder } from './people.js';
+import { rewriteLines } from './person.js';
 
-const LONG = { day: 'numeric', month: 'long', year: 'numeric' };
+const set = (key, value) => {
+  update((s) => Object.assign(s.settings, { [key]: value, updatedAt: now().toISOString() }), { list: key === 'perDay' });
+  window.applyLook(store.state.settings);
+};
+const setLanguageTo = (lang) => {
+  translateBuiltIns(store.state, lang);
+  set('language', lang);
+};
+
+/* ---------- pieces other pages show ---------- */
+
+export function settingsLink() {
+  const old = backupIsOld(store.state, now());
+  return button(t('settings'), () => go('settings'), old ? 'link has-dot' : 'link', { 'data-k': 'settings', 'aria-label': old ? t('settingsOld') : null });
+}
+/** Shown once, after the first import, until he saves a backup or says not now. */
+export const backupPrompt = () => store.state.settings.askBackup && h('section', { class: 'notice' },
+  h('h2', {}, t('askBackup')), h('p', {}, t('askBackupBody')),
+  h('div', { class: 'actions' }, button(t('exportBackup'), backUp, 'quiet', { 'data-k': 'ask-backup' }),
+    button(t('notNow'), () => set('askBackup', false), 'link')));
 
 /* ---------- files ---------- */
 
-export async function backUp() {
+async function backUp() {
   const at = now();
   const file = { app: 'daily-prayer', schema: SCHEMA, exportedAt: at.toISOString(), data: store.state };
   if (!await saveFile(`prayer-backup-${localDate(at)}.json`, 'application/json', JSON.stringify(file, null, 1))) return;
-  update((s) => { s.settings.lastBackupAt = at.toISOString(); });
-  toast(t('backupSaved'));
+  update((s) => Object.assign(s.settings, { lastBackupAt: at.toISOString(), askBackup: false }));
+  say(t('backupSaved'));
 }
 
-async function restore() {
+/** `first` runs once he has confirmed, before anything is replaced. */
+export async function restore(first) {
   const text = await pickFile('.json,application/json');
   if (text === null) return;
   let incoming;
   try {
     const raw = JSON.parse(text);
     if (raw?.app !== 'daily-prayer') throw new Error('invalid');
-    incoming = normalise(raw.data, now());
+    incoming = normalise({ ...raw.data, onboarded: true }, now(), language());
   } catch (e) {
-    toast(t(e.message === 'newer' ? 'newerBackup' : 'badBackup'));
+    say(t(e.message === 'newer' ? 'newerBackup' : 'badBackup'));
     return;
   }
-  const empty = store.state.items.length === 0;
-  const summary = t('restoreSummary', { items: incoming.items.length, requests: incoming.items.reduce((n, i) => n + i.requests.length, 0) });
+  const people = incoming.items.filter((i) => i.type !== 'opening');
+  const empty = !store.state.onboarded || !store.state.items.some((i) => i.type !== 'opening');
+  const summary = t('restoreSummary', { items: people.length, requests: people.reduce((n, i) => n + i.requests.length, 0) });
   const how = await ask(t('restoreTitle'), empty ? summary : `${summary} ${t('restoreHow')}`,
-    empty ? [[t('restoreBackup'), 'replace']] : [[t('merge'), 'merge', 'soft'], [t('replace'), 'replace', 'danger']]);
+    empty ? [[t('restoreBackup'), 'replace']] : [[t('merge'), 'merge', 'quiet'], [t('replace'), 'replace', 'danger']]);
   if (!how) return;
+  first?.();
   if (how === 'replace') store.state = incoming;
   else merge(store.state, incoming);
-  window.applyTheme(store.state.settings.theme);
+  window.applyLook(store.state.settings);
   update(null, { list: true });
-  toast(t('restored'));
+  keepData();
+  say(t('restored'));
 }
+
+const flagWords = (i) => [i.type === 'text' && t('flagText'), i.daily && t('flagDaily'), i.pick && t('flagPick', { n: i.pick }),
+  i.focus && t('flagFocus'), i.last && t('flagLast')].filter(Boolean).join(', ');
 
 function importPreview(d, text) {
   const s = store.state;
-  const parsed = parseList(text);
+  const parsed = parseList(text, BUILT_IN[language()].general);
   const counts = countParsed(parsed);
-  const known = new Set(s.items.map((i) => i.name.toLowerCase()));
+  const mine = s.items.filter((i) => i.type !== 'opening');
+  const known = new Set(mine.map((i) => i.name.toLowerCase()));
   const twice = parsed.categories.flatMap((c) => c.items).filter((i) => known.has(i.name.toLowerCase())).length;
-  const flags = (i) => [i.daily && t('daily'), i.pick && t('pickBadge', { n: i.pick }), i.focus && t('starred')].filter(Boolean);
   d.body.replaceChildren(...[
-    h('p', { class: 'lead', id: 'import-counts' }, t('importCounts', counts)),
-    s.items.length > 0 && h('p', { class: 'help' }, t('importAppend')),
-    twice > 0 && h('p', { class: 'nudge' }, t('importDuplicates', { n: twice })),
-    parsed.ignored.length > 0 && h('div', { class: 'nudge' }, h('p', {}, t('importIgnored', { n: parsed.ignored.length })),
-      h('ul', {}, parsed.ignored.slice(0, 8).map((l) => h('li', {}, l)))),
-    h('div', { class: 'tree' }, parsed.categories.map((c) => h('details', { open: parsed.categories.length < 4 },
-      h('summary', {}, `${c.name} (${c.items.length})`),
-      h('ul', {}, c.items.map((i) => h('li', {}, h('strong', {}, i.name), flags(i).map((f) => h('span', { class: 'tag' }, f)),
-        i.requests.length > 0 && h('ul', {}, i.requests.map((r) => h('li', {}, r))))))))),
+    h('p', { id: 'import-counts' }, t('importCounts', counts)),
+    mine.length > 0 && h('p', {}, t('importAppend')),
+    twice > 0 && h('p', {}, t('importDuplicates', { n: twice })),
+    parsed.ignored.length > 0 && h('div', {}, h('p', {}, t('importIgnored', { n: parsed.ignored.length })),
+      h('ul', { class: 'bullets' }, parsed.ignored.slice(0, 8).map((l) => own('li', l)))),
+    ...parsed.categories.map((c) => h('details', { class: 'fold' },
+      h('summary', {}, own('span', c.name), h('span', { class: 'small' }, String(c.items.length))),
+      h('ul', { class: 'preview' }, c.items.map((i) => h('li', {}, own('strong', i.name), flagWords(i) && h('span', { class: 'small' }, ` (${flagWords(i)})`),
+        i.requests.length > 0 && h('ul', { class: 'bullets' }, i.requests.map((r) => own('li', r)))))))),
   ].filter(Boolean));
-  d.foot.replaceChildren(button(t('back'), () => importInput(d, text), { kind: 'quiet' }),
+  d.foot.replaceChildren(button(t('back'), () => importInput(d, text), 'quiet'),
     button(t('importConfirm', { n: counts.items }), () => {
       d.close();
       update((state) => {
+        if (!mine.length && !state.settings.lastBackupAt) state.settings.askBackup = true;
         addParsed(state, parsed, now());
         state.onboarded = true;
       }, { list: true });
-      navigator.storage?.persist?.();
-      toast(t('imported'));
+      keepData();
       go('today');
-    }, { kind: 'primary' }));
+    }, 'primary'));
   d.body.scrollTop = 0;
 }
 
 function importInput(d, text = '') {
   const error = h('p', { class: 'error', role: 'alert' });
-  const area = h('textarea', { rows: 9, class: 'mono', value: text, spellcheck: 'false', autocapitalize: 'off' });
+  const area = h('textarea', { rows: 8, class: 'mono', value: text, spellcheck: 'false', autocapitalize: 'off' });
   d.body.replaceChildren(
     h('p', {}, t('importHelp')),
-    h('details', {}, h('summary', {}, t('importFormat')), h('pre', {}, t('sampleFormat'))),
+    h('details', { class: 'fold' }, h('summary', {}, t('importFormat')), h('pre', {}, t('sampleFormat'))),
     button(t('chooseFile'), async () => {
       const content = await pickFile('.txt,.md,text/plain,text/markdown');
       if (content !== null) area.value = content;
-    }, { kind: 'soft' }),
+    }, 'quiet'),
     field(t('listText'), area), error);
-  d.foot.replaceChildren(button(t('cancel'), d.close, { kind: 'quiet' }),
+  d.foot.replaceChildren(button(t('cancel'), d.close, 'quiet'),
     button(t('preview'), () => {
       if (countParsed(parseList(area.value)).items) importPreview(d, area.value);
       else error.textContent = t('importNothing');
-    }, { kind: 'primary' }));
+    }, 'primary'));
 }
-
-export const openImport = () => importInput(sheet(t('importTitle')));
+const openImport = () => importInput(sheet(t('importTitle')));
 
 async function eraseAll() {
   if (!await ask(t('eraseTitle'), t('eraseBody'), [[t('eraseContinue'), true, 'danger']])) return;
   if (!await ask(t('erase2Title'), t('erase2Body'), [[t('eraseFinal'), true, 'danger']])) return;
   const message = t('erased');
-  erase();
-  window.applyTheme('auto');
-  history.replaceState(null, '', '#today');
-  update();
-  toast(message);
+  erase(browserLanguage());
+  window.applyLook(store.state.settings);
+  go('today');
+  say(message);
 }
 
-/* ---------- screens ---------- */
+/* ---------- first run ---------- */
 
 export function welcomeView() {
   const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const installed = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
-  return h('section', { class: 'message welcome' },
-    h('h1', {}, t('welcomeTitle')),
-    h('p', {}, t('welcomeBody')),
-    h('p', {}, t('welcomePrivate')),
-    ios && !installed && h('p', { class: 'nudge' }, t('welcomeIos')),
+  return h('section', { class: 'message' },
+    h('h1', { tabindex: '-1' }, t('welcomeTitle')),
+    h('p', {}, t('welcomeBody')), h('p', {}, t('welcomePrivate')),
+    ios && !installed && h('p', { class: 'notice' }, t('welcomeIos')),
     h('div', { class: 'stack' },
-      button(t('importList'), openImport, { kind: 'primary', 'data-k': 'welcome-import' }),
+      button(t('importList'), openImport, 'primary', { 'data-k': 'welcome-import' }),
       button(t('startEmpty'), () => {
-        navigator.storage?.persist?.();
         update((s) => { s.onboarded = true; });
-        go('list');
-      }, { kind: 'soft' }),
-      button(t('restoreBackup'), restore, { kind: 'quiet' })),
+        keepData();
+        go('people');
+      }, 'quiet'),
+      button(t('restoreBackup'), () => restore(), 'quiet')),
     languagePicker());
 }
+const languagePicker = () => choice('language', t('language'), [['en', 'English', 'en'], ['nl', 'Nederlands', 'nl']], language(), setLanguageTo);
 
-function choice(name, label, options, value, onchange) {
-  return h('fieldset', { class: 'choice' }, h('legend', {}, label), h('div', { class: 'segments' }, options.map(([v, text, lang]) =>
-    h('label', { lang }, h('input', { type: 'radio', name, value: v, checked: v === value, 'data-k': `${name}-${v}`, onchange: () => onchange(v) }), h('span', {}, text)))));
+/* ---------- the opening ---------- */
+
+function editStep(step) {
+  const s = store.state;
+  const draft = { name: step?.name ?? '', line: step?.line ?? '', own: step ? openRequests(step).map((r) => r.text).join('\n') : '' };
+  const before = JSON.stringify(draft);
+  const d = sheet(t(step ? 'editStep' : 'addStep'), {
+    mayClose: async () => JSON.stringify(draft) === before || await ask(t('discardTitle'), '', [[t('discard'), true, 'danger']]) === true,
+  });
+  const error = h('p', { class: 'error', role: 'alert' });
+  const bind = (key) => ({ value: draft[key], oninput: (e) => { draft[key] = e.target.value; } });
+  d.body.append(
+    field(t('stepTitle'), h('input', { type: 'text', ...bind('name') })), error,
+    field(t('stepLine'), h('input', { type: 'text', ...bind('line') })),
+    field(t('stepOwn'), autosize(h('textarea', { rows: 4, ...bind('own') })), t('stepOwnHelp')));
+  d.foot.append(button(t('cancel'), d.tryClose, 'quiet'), button(t('save'), () => {
+    if (!draft.name.trim()) {
+      error.textContent = t('nameNeeded');
+      return;
+    }
+    d.close();
+    update(() => {
+      const item = step ?? newItem({ type: 'opening', order: nextOrder(allSteps(s)) }, now());
+      Object.assign(item, { name: draft.name.trim(), line: draft.line.trim(), updatedAt: now().toISOString() });
+      rewriteLines(item, draft.own, now());
+      if (!step) s.items.push(item);
+    });
+  }, 'primary'));
 }
-const set = (key, value) => update((s) => Object.assign(s.settings, { [key]: value, updatedAt: now().toISOString() }), { list: key === 'perDay' });
-const languagePicker = () =>
-  choice('language', t('language'), [['en', 'English', 'en'], ['nl', 'Nederlands', 'nl']], language(), (v) => set('language', v));
+
+function openingSection(s) {
+  const steps = allSteps(s);
+  const shift = (step, by) => update(() => swapOrder(allSteps(s), step, by));
+  return h('section', { id: 'opening' }, h('h2', {}, t('openingLabel')), h('p', { class: 'small' }, t('openingHelp')),
+    h('ul', { class: 'kept' }, steps.map((step, n) => h('li', {}, own('p', step.name, { class: 'request' }),
+      step.archived ? h('p', { class: 'small' }, t('isOff')) : own('p', step.line, { class: 'small' }),
+      button(t('change'), () => menu(step.name, [
+        [t('editStep'), () => editStep(step)],
+        n > 0 && [t('moveUp'), () => shift(step, -1)],
+        n < steps.length - 1 && [t('moveDown'), () => shift(step, 1)],
+        [t(step.archived ? 'switchOn' : 'switchOff'), () => update(() => Object.assign(step, { archived: !step.archived, updatedAt: now().toISOString() }))],
+        !BUILT_IN.en.steps[step.id] && [t('delete'), async () => {
+          if (await confirmDelete(t('deleteStep', step))) update(() => { s.items = s.items.filter((i) => i !== step); });
+        }, 'link danger-text'],
+      ]), 'link', { 'aria-label': t('changeWhat', { text: step.name }), 'data-k': `step-${step.id}` })))),
+    h('div', { class: 'actions' },
+      button(t('addStep'), () => editStep(null), 'quiet', { 'data-k': 'add-step' }),
+      button(t('restoreDefaults'), async () => {
+        if (await ask(t('restoreDefaults'), t('restoreDefaultsBody'), [[t('restore'), true]])) update(() => restoreDefaultSteps(s, now(), language()));
+      }, 'link', { 'data-k': 'restore-steps' })));
+}
+
+/* ---------- the page ---------- */
 
 export function settingsView() {
   const s = store.state;
-  const { perDay, theme, lastBackupAt } = s.settings;
-  const started = s.days[localDate(now())]?.entries.some((e) => isResolved(e) && findItem(s, e.itemId));
-  const since = daysSinceBackup(s, now());
-  const step = (by) => set('perDay', perDay + by);
+  const { perDay, theme, textSize, button: main, showCount, lastBackupAt } = s.settings;
+  const day = s.days[localDate(now())];
+  const count = (by, label, k) => button(t(label), () => set('perDay', perDay + by), 'quiet', { disabled: perDay + by < 3 || perDay + by > 15, 'data-k': k });
   return [
-    h('h1', {}, t('settings')),
-    h('section', { class: 'settings-group' },
+    h('header', { class: 'page-head' }, button(t('back'), goBack, 'link', { 'data-k': 'page-back' })),
+    h('h1', { tabindex: '-1' }, t('settings')),
+    releaseNotice(),
+    h('section', {},
       languagePicker(),
-      choice('theme', t('theme'), [['auto', t('themeAuto')], ['light', t('themeLight')], ['dark', t('themeDark')]], theme, (v) => {
-        window.applyTheme(v);
-        set('theme', v);
-      }),
-      h('div', { class: 'stepper-row' },
-        h('div', {}, h('h2', { id: 'per-day' }, t('perDay')), h('p', { class: 'help' }, t('perDayHelp'))),
-        h('div', { class: 'stepper', role: 'group', 'aria-labelledby': 'per-day' },
-          iconButton('minus', t('fewer'), () => step(-1), { disabled: perDay <= 3, 'data-k': 'fewer' }),
-          h('output', { 'aria-live': 'polite' }, String(perDay)),
-          iconButton('plus', t('moreOnes'), () => step(1), { disabled: perDay >= 15, 'data-k': 'more-items' }))),
-      started && h('p', { class: 'help' }, t('perDayTomorrow'))),
-    h('section', { class: 'settings-group' },
-      h('h2', {}, t('backup')),
-      s.items.length > 0 && since > 30
-        ? h('p', { class: 'nudge', id: 'backup-nudge' }, t(lastBackupAt ? 'nudgeOld' : 'nudgeNever'))
-        : h('p', { class: 'help' }, t('backupHelp')),
-      lastBackupAt && h('p', { class: 'help' }, t('lastBackup', { date: formatDate(new Date(lastBackupAt), LONG) })),
-      h('div', { class: 'stack' },
-        button(t('exportBackup'), backUp, { kind: 'soft', 'data-k': 'export' }),
-        button(t('importBackup'), restore, { kind: 'quiet', 'data-k': 'restore' }))),
-    h('section', { class: 'settings-group' },
-      h('h2', {}, t('asText')), h('p', { class: 'help' }, t('exportTextHelp')),
-      h('div', { class: 'stack' },
-        button(t('importText'), openImport, { kind: 'soft', 'data-k': 'import-text' }),
-        button(t('exportText'), () => saveFile(`prayer-list-${localDate(now())}.txt`, 'text/plain', toText(store.state)), { kind: 'quiet', 'data-k': 'export-text' }))),
-    h('section', { class: 'settings-group' }, button(t('erase'), eraseAll, { kind: 'danger-quiet', 'data-k': 'erase' })),
+      choice('theme', t('theme'), [['auto', t('themeAuto')], ['light', t('themeLight')], ['dark', t('themeDark')]], theme, (v) => set('theme', v)),
+      choice('size', t('textSize'), [0, 1, 2, 3].map((n) => [n, t(`size${n}`)]), textSize, (v) => set('textSize', v))),
+    h('section', {},
+      h('div', { role: 'group', 'aria-labelledby': 'per-day' }, h('h2', { id: 'per-day' }, t('perDay')), h('p', { class: 'small' }, t('perDayHelp')),
+        h('div', { class: 'stepper' }, count(-1, 'fewer', 'fewer'), h('output', { 'aria-live': 'polite' }, String(perDay)), count(1, 'moreCards', 'more-cards'))),
+      day && !isUntouched(day) && h('p', { class: 'small' }, t('fromTomorrow')),
+      choice('button', t('button'), [['amen', t('buttonAmen')], ['prayed', t('buttonPrayed')], ['next', t('buttonNext')]], main, (v) => set('button', v)),
+      toggle(t('showCount'), showCount, t('showCountHelp'), (v) => set('showCount', v), 'show-count')),
+    openingSection(s),
+    h('section', {}, h('h2', {}, t('backup')), h('p', {}, t(backupIsOld(s, now()) ? 'backupOld' : 'backupHelp')),
+      lastBackupAt && h('p', { class: 'small' }, t('lastBackup', { date: formatDate(new Date(lastBackupAt)) })),
+      h('div', { class: 'actions' }, button(t('exportBackup'), backUp, 'quiet', { 'data-k': 'export' }),
+        button(t('restoreBackup'), () => restore(), 'quiet', { 'data-k': 'restore' }))),
+    h('section', {}, h('h2', {}, t('asText')), h('p', { class: 'small' }, t('exportTextHelp')),
+      h('div', { class: 'actions' }, button(t('importText'), openImport, 'quiet', { 'data-k': 'import-text' }),
+        button(t('exportText'), () => saveFile(`prayer-list-${localDate(now())}.txt`, 'text/plain', toText(s)), 'quiet', { 'data-k': 'export-text' }))),
+    h('section', {}, button(t('erase'), eraseAll, 'link danger-text', { 'data-k': 'erase' })),
   ];
 }

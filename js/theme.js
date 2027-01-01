@@ -1,18 +1,17 @@
-// Runs before first paint so a chosen theme doesn't flash. Classic script on purpose.
+// Runs before first paint so a chosen theme or text size doesn't flash. Classic script on purpose.
 (function () {
   var dark = matchMedia('(prefers-color-scheme: dark)');
-  window.applyTheme = function (choice) {
-    if (!choice) {
-      try {
-        choice = JSON.parse(localStorage.getItem('prayer.state')).settings.theme;
-      } catch (e) {
-        choice = 'auto';
-      }
-    }
-    var theme = choice === 'auto' ? (dark.matches ? 'dark' : 'light') : choice;
+  var chosen = {};
+  try {
+    chosen = JSON.parse(localStorage.getItem('prayer.state.v2') || localStorage.getItem('prayer.state')).settings || {};
+  } catch (e) { /* nothing stored, or not allowed to look */ }
+  window.applyLook = function (settings) {
+    if (settings) chosen = settings;
+    var theme = chosen.theme === 'light' || chosen.theme === 'dark' ? chosen.theme : dark.matches ? 'dark' : 'light';
     document.documentElement.dataset.theme = theme;
-    document.querySelector('meta[name=theme-color]').content = theme === 'dark' ? '#1e1720' : '#f3eff1';
+    document.documentElement.dataset.size = chosen.textSize || 0;
+    document.querySelector('meta[name=theme-color]').content = theme === 'dark' ? '#171513' : '#f6f4ef';
   };
-  window.applyTheme();
-  dark.addEventListener('change', function () { window.applyTheme(); });
+  window.applyLook();
+  dark.addEventListener('change', function () { window.applyLook(); });
 })();

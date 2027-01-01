@@ -1,7 +1,7 @@
 // Offline shell. The cache is served first, so the app opens instantly and every
 // file comes from the same release. A changed VERSION is what makes phones fetch
 // a new release: run `node tests/version.mjs --write` after changing any file.
-const VERSION = '8558c7b7d0';
+const VERSION = 'c6256f1ec7';
 const PREFIX = 'prayer-shell-';
 const CACHE = PREFIX + VERSION;
 const SHELL = [
@@ -10,16 +10,19 @@ const SHELL = [
   'manifest.webmanifest',
   'js/theme.js',
   'js/app.js',
-  'js/editor.js',
   'js/i18n.js',
-  'js/list.js',
+  'js/journal.js',
   'js/logic.js',
-  'js/records.js',
+  'js/offline.js',
+  'js/people.js',
+  'js/person.js',
+  'js/session.js',
   'js/settings.js',
   'js/store.js',
   'js/text.js',
-  'js/today.js',
   'js/ui.js',
+  'fonts/literata-400.woff2',
+  'fonts/literata-500.woff2',
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/apple-touch-icon.png',
@@ -37,7 +40,7 @@ self.addEventListener('activate', (e) => {
   })());
 });
 
-// The page asks for this when the user taps "Refresh".
+// The page asks for this when the user chooses the new version.
 self.addEventListener('message', (e) => {
   if (e.data === 'activate') self.skipWaiting();
 });

@@ -1,0 +1,639 @@
+{
+ "schema": 1,
+ "createdAt": "2030-03-01T07:00:00.000Z",
+ "onboarded": true,
+ "categories": [
+  {
+   "id": "7619b331-2af4-405e-8750-f6c20efed5c7",
+   "name": "Family",
+   "order": 0,
+   "updatedAt": "2030-03-01T07:00:00.000Z"
+  },
+  {
+   "id": "22edac83-d0d2-4555-8558-cc79661974a4",
+   "name": "Friends",
+   "order": 1,
+   "updatedAt": "2030-03-01T07:00:00.000Z"
+  }
+ ],
+ "items": [
+  {
+   "id": "1c1fb262-6aca-4d9a-a490-d056aef87fcb",
+   "categoryId": "7619b331-2af4-405e-8750-f6c20efed5c7",
+   "name": "Sample person A",
+   "order": 0,
+   "requests": [
+    {
+     "id": "c7787e3a-ba45-414f-86df-74c82e026e57",
+     "text": "Strength",
+     "answeredAt": null,
+     "answerNote": "",
+     "lastShownAt": "2030-03-03T07:00:00.000Z",
+     "updatedAt": "2030-03-01T07:00:00.000Z"
+    },
+    {
+     "id": "ab4da710-38b7-4785-956f-6f5f7f1795db",
+     "text": "A good talk",
+     "answeredAt": "2030-03-02T07:00:00.000Z",
+     "answerNote": "It went well",
+     "lastShownAt": "2030-03-02T07:00:00.000Z",
+     "updatedAt": "2030-03-01T07:00:00.000Z"
+    }
+   ],
+   "daily": true,
+   "pick": null,
+   "focus": false,
+   "archived": false,
+   "lastPrayedAt": "2030-03-03T07:00:00.000Z",
+   "notes": [],
+   "updatedAt": "2030-03-03T07:00:00.000Z"
+  },
+  {
+   "id": "f113b143-8555-4d32-b852-27625de35be6",
+   "categoryId": "7619b331-2af4-405e-8750-f6c20efed5c7",
+   "name": "Sample person B",
+   "order": 1,
+   "requests": [
+    {
+     "id": "ea541330-52a6-4fb0-a1a3-0eba261b3087",
+     "text": "One",
+     "answeredAt": null,
+     "answerNote": "",
+     "lastShownAt": "2030-03-03T07:00:00.000Z",
+     "updatedAt": "2030-03-01T07:00:00.000Z"
+    },
+    {
+     "id": "2d8375d0-e93f-4ad9-af3e-9c4885225a90",
+     "text": "Two",
+     "answeredAt": null,
+     "answerNote": "",
+     "lastShownAt": "2030-03-03T07:00:00.000Z",
+     "updatedAt": "2030-03-01T07:00:00.000Z"
+    },
+    {
+     "id": "a46cd4d5-a967-43b5-bc68-8401e23d73d0",
+     "text": "Three",
+     "answeredAt": null,
+     "answerNote": "",
+     "lastShownAt": "2030-03-02T07:00:00.000Z",
+     "updatedAt": "2030-03-01T07:00:00.000Z"
+    },
+    {
+     "id": "7fadb715-0959-401e-b4f9-f13472818a96",
+     "text": "Four",
+     "answeredAt": null,
+     "answerNote": "",
+     "lastShownAt": "2030-03-02T07:00:00.000Z",
+     "updatedAt": "2030-03-01T07:00:00.000Z"
+    }
+   ],
+   "daily": true,
+   "pick": 2,
+   "focus": false,
+   "archived": false,
+   "lastPrayedAt": "2030-03-03T07:00:00.000Z",
+   "notes": [],
+   "updatedAt": "2030-03-03T07:00:00.000Z"
+  },
+  {
+   "id": "71e13907-9208-406c-ba32-ca16406bbf1f",
+   "categoryId": "22edac83-d0d2-4555-8558-cc79661974a4",
+   "name": "Sample friend 1",
+   "order": 0,
+   "requests": [
+    {
+     "id": "0bba548e-6833-4b28-8810-4836cc352e2c",
+     "text": "Peace",
+     "answeredAt": null,
+     "answerNote": "",
+     "lastShownAt": "2030-03-02T07:00:00.000Z",
+     "updatedAt": "2030-03-01T07:00:00.000Z"
+    }
+   ],
+   "daily": false,
+   "pick": null,
+   "focus": false,
+   "archived": false,
+   "lastPrayedAt": "2030-03-02T07:00:00.000Z",
+   "notes": [
+    {
+     "id": "9099b87f-ad2f-411c-968a-77cce28ef7d5",
+     "date": "2030-03-02",
+     "text": "A sample note",
+     "updatedAt": "2030-03-02T07:00:00.000Z"
+    }
+   ],
+   "updatedAt": "2030-03-02T07:00:00.000Z"
+  },
+  {
+   "id": "3dd40803-f67d-4f13-872e-f37475166e6c",
+   "categoryId": "22edac83-d0d2-4555-8558-cc79661974a4",
+   "name": "Sample friend 2",
+   "order": 1,
+   "requests": [
+    {
+     "id": "7ccf704f-feb5-4c9e-8720-80aaf3b0cec9",
+     "text": "Peace",
+     "answeredAt": null,
+     "answerNote": "",
+     "lastShownAt": "2030-03-02T07:00:00.000Z",
+     "updatedAt": "2030-03-01T07:00:00.000Z"
+    }
+   ],
+   "daily": false,
+   "pick": null,
+   "focus": false,
+   "archived": false,
+   "lastPrayedAt": "2030-03-02T07:00:00.000Z",
+   "notes": [],
+   "updatedAt": "2030-03-02T07:00:00.000Z"
+  },
+  {
+   "id": "cfe25b42-2d4e-43ba-b961-aa6b099e4132",
+   "categoryId": "22edac83-d0d2-4555-8558-cc79661974a4",
+   "name": "Sample friend 3",
+   "order": 2,
+   "requests": [
+    {
+     "id": "7d9b37e4-ab2f-4f19-8426-cf2e668861e4",
+     "text": "Peace",
+     "answeredAt": null,
+     "answerNote": "",
+     "lastShownAt": "2030-03-02T07:00:00.000Z",
+     "updatedAt": "2030-03-01T07:00:00.000Z"
+    }
+   ],
+   "daily": false,
+   "pick": null,
+   "focus": false,
+   "archived": false,
+   "lastPrayedAt": "2030-03-02T07:00:00.000Z",
+   "notes": [],
+   "updatedAt": "2030-03-02T07:00:00.000Z"
+  },
+  {
+   "id": "79d6f86d-b3d4-453e-81af-b735d61dce93",
+   "categoryId": "22edac83-d0d2-4555-8558-cc79661974a4",
+   "name": "Sample friend 4",
+   "order": 3,
+   "requests": [
+    {
+     "id": "6a05f383-5727-4964-a2a5-b72a94d304e2",
+     "text": "Peace",
+     "answeredAt": null,
+     "answerNote": "",
+     "lastShownAt": "2030-03-02T07:00:00.000Z",
+     "updatedAt": "2030-03-01T07:00:00.000Z"
+    }
+   ],
+   "daily": false,
+   "pick": null,
+   "focus": false,
+   "archived": false,
+   "lastPrayedAt": "2030-03-02T07:00:00.000Z",
+   "notes": [],
+   "updatedAt": "2030-03-02T07:00:00.000Z"
+  },
+  {
+   "id": "6f468298-1331-4aee-81c4-379dee7591af",
+   "categoryId": "22edac83-d0d2-4555-8558-cc79661974a4",
+   "name": "Sample friend 5",
+   "order": 4,
+   "requests": [
+    {
+     "id": "91578f0b-4662-4aae-835e-06c84e3a1e0e",
+     "text": "Peace",
+     "answeredAt": null,
+     "answerNote": "",
+     "lastShownAt": "2030-03-01T07:00:00.000Z",
+     "updatedAt": "2030-03-01T07:00:00.000Z"
+    }
+   ],
+   "daily": false,
+   "pick": null,
+   "focus": true,
+   "archived": false,
+   "lastPrayedAt": "2030-03-01T07:00:00.000Z",
+   "notes": [],
+   "updatedAt": "2030-03-01T07:00:00.000Z"
+  },
+  {
+   "id": "c19c8fd9-84a4-48c9-9c70-c219b57d3021",
+   "categoryId": "22edac83-d0d2-4555-8558-cc79661974a4",
+   "name": "Sample friend 6",
+   "order": 5,
+   "requests": [
+    {
+     "id": "574aa000-bffa-4fa4-9402-da3e5c20e50c",
+     "text": "Peace",
+     "answeredAt": null,
+     "answerNote": "",
+     "lastShownAt": "2030-03-02T07:00:00.000Z",
+     "updatedAt": "2030-03-01T07:00:00.000Z"
+    }
+   ],
+   "daily": false,
+   "pick": null,
+   "focus": false,
+   "archived": false,
+   "lastPrayedAt": "2030-03-02T07:00:00.000Z",
+   "notes": [],
+   "updatedAt": "2030-03-02T07:00:00.000Z"
+  },
+  {
+   "id": "2fb1e1d1-590c-4874-af4e-b928f2713138",
+   "categoryId": "22edac83-d0d2-4555-8558-cc79661974a4",
+   "name": "Sample friend 7",
+   "order": 6,
+   "requests": [
+    {
+     "id": "39655800-0d55-4b59-acca-dd5adf9cc4ff",
+     "text": "Peace",
+     "answeredAt": null,
+     "answerNote": "",
+     "lastShownAt": "2030-03-02T07:00:00.000Z",
+     "updatedAt": "2030-03-01T07:00:00.000Z"
+    }
+   ],
+   "daily": false,
+   "pick": null,
+   "focus": false,
+   "archived": false,
+   "lastPrayedAt": "2030-03-02T07:00:00.000Z",
+   "notes": [],
+   "updatedAt": "2030-03-02T07:00:00.000Z"
+  },
+  {
+   "id": "d4c18003-588d-4d38-8588-1be15cb04b54",
+   "categoryId": "22edac83-d0d2-4555-8558-cc79661974a4",
+   "name": "Sample friend 8",
+   "order": 7,
+   "requests": [
+    {
+     "id": "6625acf3-a096-4f57-aa32-abe00bf0fc7e",
+     "text": "Peace",
+     "answeredAt": null,
+     "answerNote": "",
+     "lastShownAt": "2030-03-01T07:00:00.000Z",
+     "updatedAt": "2030-03-01T07:00:00.000Z"
+    }
+   ],
+   "daily": false,
+   "pick": null,
+   "focus": false,
+   "archived": false,
+   "lastPrayedAt": "2030-03-01T07:00:00.000Z",
+   "notes": [],
+   "updatedAt": "2030-03-01T07:00:00.000Z"
+  },
+  {
+   "id": "63e0ce62-1911-429c-843b-7ad4db29ce61",
+   "categoryId": "22edac83-d0d2-4555-8558-cc79661974a4",
+   "name": "Sample friend 9",
+   "order": 8,
+   "requests": [
+    {
+     "id": "ee02d00e-74c8-47fc-a1cf-fe17eadade5c",
+     "text": "Peace",
+     "answeredAt": null,
+     "answerNote": "",
+     "lastShownAt": "2030-03-01T07:00:00.000Z",
+     "updatedAt": "2030-03-01T07:00:00.000Z"
+    }
+   ],
+   "daily": false,
+   "pick": null,
+   "focus": false,
+   "archived": false,
+   "lastPrayedAt": "2030-03-01T07:00:00.000Z",
+   "notes": [],
+   "updatedAt": "2030-03-01T07:00:00.000Z"
+  },
+  {
+   "id": "09572874-c4b3-45fe-8247-dba0360c0d1f",
+   "categoryId": "22edac83-d0d2-4555-8558-cc79661974a4",
+   "name": "Sample friend 10",
+   "order": 9,
+   "requests": [
+    {
+     "id": "3ee5a722-4fc8-4921-b1f0-46e082dab438",
+     "text": "Peace",
+     "answeredAt": null,
+     "answerNote": "",
+     "lastShownAt": "2030-03-02T07:00:00.000Z",
+     "updatedAt": "2030-03-01T07:00:00.000Z"
+    }
+   ],
+   "daily": false,
+   "pick": null,
+   "focus": false,
+   "archived": false,
+   "lastPrayedAt": "2030-03-02T07:00:00.000Z",
+   "notes": [],
+   "updatedAt": "2030-03-02T07:00:00.000Z"
+  },
+  {
+   "id": "aa32094e-80eb-469a-935d-4b5a29890513",
+   "categoryId": "22edac83-d0d2-4555-8558-cc79661974a4",
+   "name": "Sample friend 11",
+   "order": 10,
+   "requests": [
+    {
+     "id": "3de0c09c-72e3-4a34-aad4-65fc8f6a5448",
+     "text": "Peace",
+     "answeredAt": null,
+     "answerNote": "",
+     "lastShownAt": "2030-03-03T07:00:00.000Z",
+     "updatedAt": "2030-03-01T07:00:00.000Z"
+    }
+   ],
+   "daily": false,
+   "pick": null,
+   "focus": false,
+   "archived": false,
+   "lastPrayedAt": "2030-03-03T07:00:00.000Z",
+   "notes": [],
+   "updatedAt": "2030-03-03T07:00:00.000Z"
+  },
+  {
+   "id": "57ea1180-1b27-4077-b1c5-279936428902",
+   "categoryId": "22edac83-d0d2-4555-8558-cc79661974a4",
+   "name": "Sample friend 12",
+   "order": 11,
+   "requests": [
+    {
+     "id": "d11594b3-41d6-432a-a0a5-91bca1f65e7d",
+     "text": "Peace",
+     "answeredAt": null,
+     "answerNote": "",
+     "lastShownAt": "2030-03-02T07:00:00.000Z",
+     "updatedAt": "2030-03-01T07:00:00.000Z"
+    }
+   ],
+   "daily": false,
+   "pick": null,
+   "focus": false,
+   "archived": true,
+   "lastPrayedAt": "2030-03-02T07:00:00.000Z",
+   "notes": [],
+   "updatedAt": "2030-03-02T07:00:00.000Z"
+  }
+ ],
+ "days": {
+  "2030-03-01": {
+   "date": "2030-03-01",
+   "entries": [
+    {
+     "itemId": "1c1fb262-6aca-4d9a-a490-d056aef87fcb",
+     "prayedAt": "2030-03-01T07:00:00.000Z",
+     "skippedAt": null,
+     "extra": false
+    },
+    {
+     "itemId": "f113b143-8555-4d32-b852-27625de35be6",
+     "prayedAt": "2030-03-01T07:00:00.000Z",
+     "skippedAt": null,
+     "extra": false
+    },
+    {
+     "itemId": "6f468298-1331-4aee-81c4-379dee7591af",
+     "prayedAt": "2030-03-01T07:00:00.000Z",
+     "skippedAt": null,
+     "extra": false
+    },
+    {
+     "itemId": "71e13907-9208-406c-ba32-ca16406bbf1f",
+     "prayedAt": "2030-03-01T07:00:00.000Z",
+     "skippedAt": null,
+     "extra": false
+    },
+    {
+     "itemId": "3dd40803-f67d-4f13-872e-f37475166e6c",
+     "prayedAt": null,
+     "skippedAt": "2030-03-01T07:00:00.000Z",
+     "extra": false
+    },
+    {
+     "itemId": "cfe25b42-2d4e-43ba-b961-aa6b099e4132",
+     "prayedAt": "2030-03-01T07:00:00.000Z",
+     "skippedAt": null,
+     "extra": false
+    },
+    {
+     "itemId": "79d6f86d-b3d4-453e-81af-b735d61dce93",
+     "prayedAt": "2030-03-01T07:00:00.000Z",
+     "skippedAt": null,
+     "extra": false
+    },
+    {
+     "itemId": "c19c8fd9-84a4-48c9-9c70-c219b57d3021",
+     "prayedAt": "2030-03-01T07:00:00.000Z",
+     "skippedAt": null,
+     "extra": false
+    },
+    {
+     "itemId": "2fb1e1d1-590c-4874-af4e-b928f2713138",
+     "prayedAt": "2030-03-01T07:00:00.000Z",
+     "skippedAt": null,
+     "extra": false
+    },
+    {
+     "itemId": "d4c18003-588d-4d38-8588-1be15cb04b54",
+     "prayedAt": "2030-03-01T07:00:00.000Z",
+     "skippedAt": null,
+     "extra": false
+    },
+    {
+     "itemId": "63e0ce62-1911-429c-843b-7ad4db29ce61",
+     "prayedAt": "2030-03-01T07:00:00.000Z",
+     "skippedAt": null,
+     "extra": false
+    }
+   ],
+   "cursor": null,
+   "completedAt": "2030-03-01T07:00:00.000Z",
+   "updatedAt": "2030-03-01T07:00:00.000Z"
+  },
+  "2030-03-02": {
+   "date": "2030-03-02",
+   "entries": [
+    {
+     "itemId": "1c1fb262-6aca-4d9a-a490-d056aef87fcb",
+     "prayedAt": "2030-03-02T07:00:00.000Z",
+     "skippedAt": null,
+     "extra": false
+    },
+    {
+     "itemId": "f113b143-8555-4d32-b852-27625de35be6",
+     "prayedAt": "2030-03-02T07:00:00.000Z",
+     "skippedAt": null,
+     "extra": false
+    },
+    {
+     "itemId": "3dd40803-f67d-4f13-872e-f37475166e6c",
+     "prayedAt": "2030-03-02T07:00:00.000Z",
+     "skippedAt": null,
+     "extra": false
+    },
+    {
+     "itemId": "09572874-c4b3-45fe-8247-dba0360c0d1f",
+     "prayedAt": "2030-03-02T07:00:00.000Z",
+     "skippedAt": null,
+     "extra": false
+    },
+    {
+     "itemId": "aa32094e-80eb-469a-935d-4b5a29890513",
+     "prayedAt": null,
+     "skippedAt": "2030-03-02T07:00:00.000Z",
+     "extra": false
+    },
+    {
+     "itemId": "57ea1180-1b27-4077-b1c5-279936428902",
+     "prayedAt": "2030-03-02T07:00:00.000Z",
+     "skippedAt": null,
+     "extra": false
+    },
+    {
+     "itemId": "71e13907-9208-406c-ba32-ca16406bbf1f",
+     "prayedAt": "2030-03-02T07:00:00.000Z",
+     "skippedAt": null,
+     "extra": false
+    },
+    {
+     "itemId": "cfe25b42-2d4e-43ba-b961-aa6b099e4132",
+     "prayedAt": "2030-03-02T07:00:00.000Z",
+     "skippedAt": null,
+     "extra": false
+    },
+    {
+     "itemId": "79d6f86d-b3d4-453e-81af-b735d61dce93",
+     "prayedAt": "2030-03-02T07:00:00.000Z",
+     "skippedAt": null,
+     "extra": false
+    },
+    {
+     "itemId": "c19c8fd9-84a4-48c9-9c70-c219b57d3021",
+     "prayedAt": "2030-03-02T07:00:00.000Z",
+     "skippedAt": null,
+     "extra": false
+    },
+    {
+     "itemId": "2fb1e1d1-590c-4874-af4e-b928f2713138",
+     "prayedAt": "2030-03-02T07:00:00.000Z",
+     "skippedAt": null,
+     "extra": false
+    }
+   ],
+   "cursor": null,
+   "completedAt": "2030-03-02T07:00:00.000Z",
+   "updatedAt": "2030-03-02T07:00:00.000Z"
+  },
+  "2030-03-03": {
+   "date": "2030-03-03",
+   "entries": [
+    {
+     "itemId": "1c1fb262-6aca-4d9a-a490-d056aef87fcb",
+     "prayedAt": "2030-03-03T07:00:00.000Z",
+     "skippedAt": null,
+     "extra": false,
+     "before": {
+      "prayedAt": "2030-03-02T07:00:00.000Z",
+      "shown": {
+       "c7787e3a-ba45-414f-86df-74c82e026e57": "2030-03-02T07:00:00.000Z"
+      }
+     }
+    },
+    {
+     "itemId": "f113b143-8555-4d32-b852-27625de35be6",
+     "requestIds": [
+      "ea541330-52a6-4fb0-a1a3-0eba261b3087",
+      "2d8375d0-e93f-4ad9-af3e-9c4885225a90"
+     ],
+     "prayedAt": "2030-03-03T07:00:00.000Z",
+     "skippedAt": null,
+     "extra": false,
+     "before": {
+      "prayedAt": "2030-03-02T07:00:00.000Z",
+      "shown": {
+       "ea541330-52a6-4fb0-a1a3-0eba261b3087": "2030-03-01T07:00:00.000Z",
+       "2d8375d0-e93f-4ad9-af3e-9c4885225a90": "2030-03-01T07:00:00.000Z"
+      }
+     }
+    },
+    {
+     "itemId": "aa32094e-80eb-469a-935d-4b5a29890513",
+     "prayedAt": "2030-03-03T07:00:00.000Z",
+     "skippedAt": null,
+     "extra": false,
+     "before": {
+      "prayedAt": null,
+      "shown": {
+       "3de0c09c-72e3-4a34-aad4-65fc8f6a5448": null
+      }
+     }
+    },
+    {
+     "itemId": "d4c18003-588d-4d38-8588-1be15cb04b54",
+     "prayedAt": null,
+     "skippedAt": null,
+     "extra": false
+    },
+    {
+     "itemId": "63e0ce62-1911-429c-843b-7ad4db29ce61",
+     "prayedAt": null,
+     "skippedAt": null,
+     "extra": false
+    },
+    {
+     "itemId": "6f468298-1331-4aee-81c4-379dee7591af",
+     "prayedAt": null,
+     "skippedAt": null,
+     "extra": false
+    },
+    {
+     "itemId": "71e13907-9208-406c-ba32-ca16406bbf1f",
+     "prayedAt": null,
+     "skippedAt": null,
+     "extra": false
+    },
+    {
+     "itemId": "3dd40803-f67d-4f13-872e-f37475166e6c",
+     "prayedAt": null,
+     "skippedAt": null,
+     "extra": false
+    },
+    {
+     "itemId": "cfe25b42-2d4e-43ba-b961-aa6b099e4132",
+     "prayedAt": null,
+     "skippedAt": null,
+     "extra": false
+    },
+    {
+     "itemId": "79d6f86d-b3d4-453e-81af-b735d61dce93",
+     "prayedAt": null,
+     "skippedAt": null,
+     "extra": false
+    },
+    {
+     "itemId": "c19c8fd9-84a4-48c9-9c70-c219b57d3021",
+     "prayedAt": null,
+     "skippedAt": null,
+     "extra": false
+    }
+   ],
+   "cursor": "d4c18003-588d-4d38-8588-1be15cb04b54",
+   "completedAt": null,
+   "updatedAt": "2030-03-03T07:00:00.000Z"
+  }
+ },
+ "cycle": {
+  "startedAt": "2030-03-01T07:00:00.000Z"
+ },
+ "settings": {
+  "language": null,
+  "perDay": 9,
+  "theme": "auto",
+  "lastBackupAt": "2030-03-02T07:00:00.000Z",
+  "updatedAt": "2030-03-01T07:00:00.000Z"
+ }
+}
